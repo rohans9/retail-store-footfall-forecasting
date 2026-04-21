@@ -1,0 +1,60 @@
+seed: 42
+
+data:
+  raw_path: "storewise_daily.csv"
+  processed_dir: "data/processed"
+  min_history_days: 30          # stores with fewer days are excluded
+  target_column: "footfall"
+  date_column: "date"
+  store_id_column: "store_code"
+  date_format: "%Y-%m-%d"
+
+imputation:
+  short_gap_max: 3              # forward-fill gaps ≤ 3 days
+  medium_gap_max: 14            # zero-fill gaps 4–14 days
+  structural_break_min: 15      # gaps > 14 → structural break
+
+split:
+  train_end: "2026-01-31"
+  val_end: "2026-02-28"
+  # test: everything after val_end (March 2026)
+
+model:
+  name: "tft"
+  max_encoder_length: 90        # lookback window
+  max_prediction_length: 28     # 28-day horizon (also used for 7-day)
+  hidden_size: 64
+  attention_head_size: 4
+  dropout: 0.1
+  hidden_continuous_size: 32
+  learning_rate: 0.001
+  batch_size: 128
+  max_epochs: 50
+  early_stop_patience: 5
+  gradient_clip_val: 0.1
+  quantiles: [0.1, 0.5, 0.9]
+
+optuna:
+  n_trials: 30
+  timeout: 7200                 # seconds
+
+baselines:
+  sarima_order: [1, 1, 1]
+  sarima_seasonal_order: [1, 1, 1, 7]
+  lgbm_params:
+    n_estimators: 500
+    learning_rate: 0.05
+    num_leaves: 63
+    max_depth: 8
+
+serving:
+  host: "0.0.0.0"
+  port: 8000
+
+mlflow:
+  tracking_uri: "mlruns"
+  experiment_name: "footfall_forecasting"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(name)s | %(levelname)s | %(message)s"

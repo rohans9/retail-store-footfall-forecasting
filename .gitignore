@@ -1,0 +1,28 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Data artefacts
+data/processed/
+outputs/
+checkpoints/
+lightning_logs/
+mlruns/
+
+# OS
+*.DS_Store
+Thumbs.db
+
+# Distribution
+*.egg-info/
+dist/
+build/
